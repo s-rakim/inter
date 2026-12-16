@@ -35,13 +35,28 @@ const DEFAULT_SETTINGS: AppSettings = {
 const FALLBACK_PROVIDERS: ProviderStatus[] = [
   {
     id: "gemini",
-    name: "Google Gemini (Built-in)",
+    name: "Google Gemini (Server .env)",
     envVar: "GEMINI_API_KEY",
     configuredOnServer: true,
     supportsBrowserKey: false,
     models: [
-      { id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen — Vision + Fast Reasoning" },
-      { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash Lite — Ultra-Low Latency" },
+      { id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen (Server .env)" },
+      { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash Lite (Server .env)" },
+    ],
+  },
+  {
+    id: "openrouter",
+    name: "OpenRouter (Gemini & Multi-Model)",
+    envVar: "OPENROUTER_API_KEY",
+    configuredOnServer: false,
+    supportsBrowserKey: true,
+    models: [
+      { id: "google/gemini-2.5-flash", label: "Gemini 2.5 Flash (via OpenRouter)" },
+      { id: "google/gemini-2.5-pro", label: "Gemini 2.5 Pro (via OpenRouter)" },
+      { id: "google/gemini-2.0-flash-001", label: "Gemini 2.0 Flash (via OpenRouter)" },
+      { id: "anthropic/claude-sonnet-4", label: "Claude Sonnet 4 (via OpenRouter)" },
+      { id: "openai/gpt-4o", label: "GPT-4o (via OpenRouter)" },
+      { id: "openai/gpt-4o-mini", label: "GPT-4o Mini (via OpenRouter)" },
     ],
   },
   {
@@ -64,18 +79,6 @@ const FALLBACK_PROVIDERS: ProviderStatus[] = [
     models: [
       { id: "claude-sonnet-4-20250514", label: "Claude Sonnet 4" },
       { id: "claude-3-5-haiku-latest", label: "Claude 3.5 Haiku" },
-    ],
-  },
-  {
-    id: "openrouter",
-    name: "OpenRouter",
-    envVar: "OPENROUTER_API_KEY",
-    configuredOnServer: false,
-    supportsBrowserKey: true,
-    models: [
-      { id: "google/gemini-2.5-flash", label: "OpenRouter / Gemini 2.5 Flash" },
-      { id: "anthropic/claude-sonnet-4", label: "OpenRouter / Claude Sonnet 4" },
-      { id: "openai/gpt-4o-mini", label: "OpenRouter / GPT-4o Mini" },
     ],
   },
 ];

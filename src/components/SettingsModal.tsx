@@ -62,9 +62,13 @@ export function SettingsModal() {
     label: string;
     placeholder: string;
   }> = [
+    {
+      id: "openrouter",
+      label: "OpenRouter API Key (Supports Gemini 2.5 Pro & Flash, Claude, GPT)",
+      placeholder: "sk-or-...",
+    },
     { id: "openai", label: "OpenAI API Key", placeholder: "sk-..." },
     { id: "anthropic", label: "Anthropic API Key", placeholder: "sk-ant-..." },
-    { id: "openrouter", label: "OpenRouter API Key", placeholder: "sk-or-..." },
   ];
 
   return (
@@ -88,7 +92,7 @@ export function SettingsModal() {
               AI Providers, API Keys &amp; HUD Settings
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Built-in Gemini runs automatically on the server. Custom third-party keys are stored only in your browser’s localStorage.
+              Select your AI provider. OpenRouter (Gemini models), OpenAI, and Anthropic keys are saved in your browser&apos;s localStorage.
             </p>
           </div>
           <button
@@ -136,7 +140,9 @@ export function SettingsModal() {
                     </div>
                     <div className="text-xs text-slate-500 mt-1">
                       {provider.id === "gemini"
-                        ? "Zero-config server integration"
+                        ? "Configured via GEMINI_API_KEY in server .env"
+                        : provider.id === "openrouter"
+                        ? "Use any Gemini, Claude, or GPT model"
                         : provider.configuredOnServer
                         ? "Configured on server .env"
                         : "Uses your localStorage key"}

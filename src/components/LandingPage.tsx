@@ -84,7 +84,7 @@ export function LandingPage({ onLaunchWorkspace }: LandingPageProps) {
       <section className="max-w-6xl mx-auto px-6 pt-16 pb-20 lg:pt-20 lg:pb-24">
         <div className="max-w-3xl mx-auto text-center">
           <p className="text-sm font-medium text-slate-500 mb-4">
-            Open-source meeting assistant · Built-in Gemini + Bring Your Own API Keys
+            Open-source meeting assistant · Multi-Provider AI (Gemini, Claude, GPT)
           </p>
           <h1
             className="font-display font-bold tracking-tight text-slate-950 leading-[1.08] mb-6"
@@ -333,12 +333,12 @@ export function LandingPage({ onLaunchWorkspace }: LandingPageProps) {
             <div>
               <div className="flex items-center justify-between gap-4 mb-4">
                 <h3 className="font-display text-xl font-semibold text-slate-950">
-                  04. Built-in Gemini + Your Own Custom API Keys
+                  04. Bring Your Own API Keys &amp; Models
                 </h3>
                 <Layers className="w-5 h-5 text-slate-400 shrink-0" />
               </div>
               <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl">
-                Runs immediately using built-in server-side Gemini 4 Hydrogen, or switch in one click to your own OpenAI, Anthropic Claude, or OpenRouter keys stored privately in your browser’s local storage.
+                Enter your own OpenRouter (supporting Gemini 2.5 Pro &amp; Flash, Claude, and GPT), OpenAI, or Anthropic keys in browser storage, or set GEMINI_API_KEY in your self-hosted server environment.
               </p>
             </div>
             <div className="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
@@ -461,7 +461,7 @@ export function LandingPage({ onLaunchWorkspace }: LandingPageProps) {
               Open-source transparency, your own keys
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
-              Run instantly on the built-in server Gemini integration, or supply your own OpenAI, Anthropic, or OpenRouter keys inside the Settings modal or your self-hosted{" "}
+              Supply your own OpenRouter (supporting Gemini 2.5 Pro &amp; Flash), OpenAI, or Anthropic keys inside the Settings modal, or configure GEMINI_API_KEY directly in your self-hosted{" "}
               <code className="text-xs px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-800">
                 .env
               </code>{" "}

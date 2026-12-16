@@ -46,12 +46,12 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### 2. Browser BYOK Keys (Settings Modal)
 
-If you prefer not to store third-party keys on the server:
+If you prefer to enter keys in the browser:
 
 1. Click **Configure API Keys** on the landing page or **Settings** in the workspace sidebar.
-2. Select **OpenAI**, **Anthropic Claude**, or **OpenRouter**.
+2. Select **OpenRouter (Supports Gemini 2.5 Pro & Flash, Claude, GPT)**, **OpenAI**, or **Anthropic Claude**.
 3. Enter your key and click **Save Key**. Keys are stored strictly in your browser's `localStorage` and forwarded per request to the `/api/copilot/assist` proxy without being persisted on the server.
-4. Built-in **Google Gemini** continues to run through the server-side `GEMINI_API_KEY`.
+4. Direct Gemini API access can also be set via `GEMINI_API_KEY` in your `.env` file.
 
 ### 3. Docker & Cloud Production Deployment
 

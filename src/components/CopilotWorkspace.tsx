@@ -1128,7 +1128,9 @@ export function CopilotWorkspace({
                     </h2>
                     <p className="text-xs text-slate-500">
                       {settings.activeProvider === "gemini"
-                        ? "Built-in Gemini"
+                        ? "Gemini (.env)"
+                        : settings.activeProvider === "openrouter"
+                        ? "OpenRouter"
                         : settings.activeProvider}{" "}
                       · {settings.activeModel}
                     </p>
@@ -1676,11 +1678,11 @@ export function CopilotWorkspace({
                   Custom API Keys vs. Server Environment
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Built-in Google Gemini is automatically wired on the Express server. To use your own OpenAI, Anthropic Claude, or OpenRouter keys immediately in the browser, open the Settings modal—keys are saved strictly in your browser’s{" "}
+                  To use your own OpenRouter (supporting Gemini 2.5 Pro &amp; Flash, Claude, and GPT), OpenAI, or Anthropic keys immediately in the browser, open the Settings modal—keys are stored strictly in your browser’s{" "}
                   <code className="text-xs px-1.5 py-0.5 rounded bg-slate-100">
                     localStorage
                   </code>
-                  .
+                  . Direct Gemini calls can also be configured via <code className="text-xs px-1.5 py-0.5 rounded bg-slate-100">GEMINI_API_KEY</code> in your server .env file.
                 </p>
                 <button
                   type="button"
