@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { GoogleGenAI } from "@google/genai";
@@ -528,7 +529,11 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.resolve(__dirname, "dist");
+    const distPath =
+      process.env.APP_DIST_DIR ||
+      (fs.existsSync(path.resolve(__dirname, "dist"))
+        ? path.resolve(__dirname, "dist")
+        : path.resolve(__dirname, "../dist"));
     app.use(express.static(distPath));
     app.get("/{*path}", (_req, res) => {
       res.sendFile(path.join(distPath, "index.html"));
