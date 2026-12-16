@@ -356,10 +356,22 @@ export function CopilotWorkspace({
     ]
   );
 
-  // Global keyboard shortcuts: Cmd/Ctrl + \ focuses HUD/chat prompt; Cmd/Ctrl + Enter triggers What should I say
+  // Global keyboard shortcuts: Cmd/Ctrl + \ focuses HUD/chat prompt; Cmd/Ctrl + Enter triggers What should I say; Cmd/Ctrl + Shift + H panic-hides HUD/window
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "\\") {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "h") {
+        e.preventDefault();
+        const bridge = (
+          window as unknown as {
+            cluelyDesktop?: { hideWindow?: () => Promise<boolean> };
+          }
+        ).cluelyDesktop;
+        if (bridge?.hideWindow) {
+          bridge.hideWindow().catch(() => {});
+        } else {
+          updateSettings({ hudFloatingEnabled: !settings.hudFloatingEnabled });
+        }
+      } else if ((e.metaKey || e.ctrlKey) && e.key === "\\") {
         e.preventDefault();
         if (settings.hudFloatingEnabled && hudInputRef.current) {
           hudInputRef.current.focus();
@@ -375,7 +387,13 @@ export function CopilotWorkspace({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeTab, isStreaming, settings.hudFloatingEnabled, triggerCopilot]);
+  }, [
+    activeTab,
+    isStreaming,
+    settings.hudFloatingEnabled,
+    triggerCopilot,
+    updateSettings,
+  ]);
 
   const toggleScreenShare = async () => {
     setScreenShareError(null);
@@ -987,6 +1005,7 @@ export function CopilotWorkspace({
                   <FloatingHud
                     visible={settings.hudFloatingEnabled}
                     screenShareHiddenPreview={screenShareHiddenPreview}
+                    anonymousMode={settings.anonymousMode}
                     opacity={settings.hudOpacity}
                     isStreaming={isStreaming}
                     latestMessage={latestAssistantMessage}
@@ -1634,6 +1653,10 @@ export function CopilotWorkspace({
                   {
                     keys: "⌘ ↵ (or Ctrl + Enter)",
                     desc: "Trigger “What should I say?” using current screen + transcript",
+                  },
+                  {
+                    keys: "⌘ ⇧ H (or Ctrl + Shift + H)",
+                    desc: "Panic hide/restore the floating overlay (and entire desktop window in .exe)",
                   },
                 ].map((sc) => (
                   <div

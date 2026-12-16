@@ -81,9 +81,14 @@ CMD ["npx", "tsx", "server.ts"]
 
 For Cloud Run, Railway, Fly.io, or Render, set `PORT=3000`, `NODE_ENV=production`, `APP_URL`, and `GEMINI_API_KEY` in your platform's environment secrets.
 
-### 4. Windows Desktop `.exe` (GitHub Releases)
+### 4. Windows Desktop `.exe` (GitHub Releases & OS-Level Stealth)
 
-This repository includes an Electron wrapper (`electron/main.cjs`) with screen-share content protection and a GitHub Actions workflow (`.github/workflows/release.yml`) that builds both a Windows NSIS installer and a portable `.exe`.
+This repository includes an Electron wrapper (`electron/main.cjs`) and GitHub Actions workflow (`.github/workflows/release.yml`) that builds both a Windows NSIS installer and a portable `.exe`.
+
+When running the Windows `.exe`, OS-level stealth features are enabled automatically:
+- **Screen-Capture Exclusion (`setContentProtection`)**: Uses Windows `WDA_EXCLUDEFROMCAPTURE` so Zoom, Teams, Meet, Discord, OBS, and Snipping Tool exclude the window. *(Note: Standard web browsers do not expose OS display-affinity APIs to web pages, so OS-wide capture invisibility requires the `.exe` build.)*
+- **Taskbar & Alt+Tab Hiding (`skipTaskbar`)**: Keeps the window out of the Windows taskbar and task switcher with an anonymous title.
+- **Global Panic Shortcut (`Ctrl + Shift + H`)**: Instantly hides or restores the window without stealing focus from your call.
 
 Push a version tag starting with `v` to automatically publish the `.exe` files to your GitHub **Releases** tab:
 

@@ -15,6 +15,7 @@ import { AssistantMessage, CopilotActionType } from "../types/cluely";
 interface FloatingHudProps {
   visible: boolean;
   screenShareHiddenPreview: boolean;
+  anonymousMode?: boolean;
   opacity: number;
   isStreaming: boolean;
   latestMessage: AssistantMessage | null;
@@ -38,6 +39,7 @@ const HUD_ACTIONS: Array<{ id: CopilotActionType; label: string }> = [
 export function FloatingHud({
   visible,
   screenShareHiddenPreview,
+  anonymousMode = true,
   opacity,
   isStreaming,
   latestMessage,
@@ -125,11 +127,17 @@ export function FloatingHud({
       >
         <div className="flex items-center gap-2 text-xs">
           <GripHorizontal className="w-3.5 h-3.5 text-slate-400" />
-          <span className="font-display font-semibold text-white">Cluely HUD</span>
-          <span aria-hidden="true" className="text-slate-500">·</span>
-          <span className="text-slate-400 truncate max-w-[140px]">
-            {activeModel}
+          <span className="font-display font-semibold text-white">
+            {anonymousMode ? "Notes" : "Cluely HUD"}
           </span>
+          {!anonymousMode && (
+            <>
+              <span aria-hidden="true" className="text-slate-500">·</span>
+              <span className="text-slate-400 truncate max-w-[140px]">
+                {activeModel}
+              </span>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-1">

@@ -29,7 +29,22 @@ export interface AppSettings {
   hudOpacity: number;
   hudFloatingEnabled: boolean;
   includeScreenContext: boolean;
+  anonymousMode: boolean;
+  contentProtection: boolean;
+  skipTaskbar: boolean;
+  alwaysOnTop: boolean;
   customKeys: CustomApiKeys;
+}
+
+export interface CluelyDesktopBridge {
+  isDesktop: boolean;
+  setStealthSettings: (opts: {
+    contentProtection: boolean;
+    skipTaskbar: boolean;
+    alwaysOnTop: boolean;
+    anonymousTitle: boolean;
+  }) => Promise<boolean>;
+  hideWindow: () => Promise<boolean>;
 }
 
 export interface TranscriptLine {

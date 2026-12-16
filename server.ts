@@ -304,6 +304,7 @@ async function handleAnthropicStream(
 
 async function startServer() {
   const app = express();
+  app.disable("x-powered-by");
   app.use(express.json({ limit: "12mb" }));
 
   app.get("/api/providers", (_req, res) => {

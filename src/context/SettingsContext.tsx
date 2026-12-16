@@ -3,6 +3,7 @@ import { DEFAULT_PLAYBOOKS } from "../data/presets";
 import {
   AppSettings,
   ByokProviderId,
+  CluelyDesktopBridge,
   MeetingRecap,
   Playbook,
   ProviderId,
@@ -20,6 +21,10 @@ const DEFAULT_SETTINGS: AppSettings = {
   hudOpacity: 92,
   hudFloatingEnabled: true,
   includeScreenContext: true,
+  anonymousMode: true,
+  contentProtection: true,
+  skipTaskbar: true,
+  alwaysOnTop: true,
   customKeys: {
     openai: "",
     anthropic: "",
@@ -75,11 +80,17 @@ const FALLBACK_PROVIDERS: ProviderStatus[] = [
   },
 ];
 
+function getDesktopBridge(): CluelyDesktopBridge | undefined {
+  return (window as unknown as { cluelyDesktop?: CluelyDesktopBridge })
+    .cluelyDesktop;
+}
+
 interface SettingsContextValue {
   settings: AppSettings;
   providers: ProviderStatus[];
   playbooks: Playbook[];
   recaps: MeetingRecap[];
+  isDesktopApp: boolean;
   isSettingsOpen: boolean;
   setIsSettingsOpen: (open: boolean) => void;
   updateSettings: (partial: Partial<AppSettings>) => void;
@@ -93,6 +104,7 @@ interface SettingsContextValue {
   deletePlaybook: (id: string) => void;
   saveRecap: (recap: Omit<MeetingRecap, "id" | "createdAt">) => MeetingRecap;
   deleteRecap: (id: string) => void;
+  eraseSessionData: () => void;
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
@@ -131,6 +143,32 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
   const [providers, setProviders] = useState<ProviderStatus[]>(FALLBACK_PROVIDERS);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  const isDesktopApp = Boolean(getDesktopBridge()?.isDesktop);
+
+  // Sync window title & Electron native stealth flags
+  useEffect(() => {
+    document.title = settings.anonymousMode
+      ? "Notes"
+      : "Cluely — Open-Source Invisible AI Meeting Assistant";
+
+    const bridge = getDesktopBridge();
+    if (bridge?.setStealthSettings) {
+      bridge
+        .setStealthSettings({
+          contentProtection: settings.contentProtection,
+          skipTaskbar: settings.skipTaskbar,
+          alwaysOnTop: settings.alwaysOnTop,
+          anonymousTitle: settings.anonymousMode,
+        })
+        .catch(() => {});
+    }
+  }, [
+    settings.anonymousMode,
+    settings.contentProtection,
+    settings.skipTaskbar,
+    settings.alwaysOnTop,
+  ]);
 
   useEffect(() => {
     try {
@@ -259,6 +297,15 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     setRecaps((prev) => prev.filter((r) => r.id !== id));
   };
 
+  const eraseSessionData = () => {
+    setRecaps([]);
+    try {
+      window.localStorage.removeItem(RECAPS_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+  };
+
   return (
     <SettingsContext.Provider
       value={{
@@ -266,6 +313,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         providers,
         playbooks,
         recaps,
+        isDesktopApp,
         isSettingsOpen,
         setIsSettingsOpen,
         updateSettings,
@@ -279,6 +327,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         deletePlaybook,
         saveRecap,
         deleteRecap,
+        eraseSessionData,
       }}
     >
       {children}

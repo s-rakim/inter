@@ -7,6 +7,7 @@ export function SettingsModal() {
   const {
     settings,
     providers,
+    isDesktopApp,
     isSettingsOpen,
     setIsSettingsOpen,
     updateSettings,
@@ -14,6 +15,7 @@ export function SettingsModal() {
     clearCustomKey,
     setProviderAndDefaultModel,
     isProviderReady,
+    eraseSessionData,
   } = useSettings();
 
   const [revealedKeys, setRevealedKeys] = useState<Record<ByokProviderId, boolean>>({
@@ -362,6 +364,113 @@ export function SettingsModal() {
                   }
                   className="w-full accent-[#2563EB]"
                 />
+              </div>
+            </div>
+          </section>
+
+          {/* Stealth & Anonymity */}
+          <section className="pt-5 border-t border-slate-200 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="font-display text-sm font-semibold text-slate-900">
+                  Stealth &amp; Screen-Capture Protection
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {isDesktopApp
+                    ? "Desktop .exe active: OS-level capture exclusion (WDA_EXCLUDEFROMCAPTURE) and taskbar hiding are enabled."
+                    : "Browser mode: Tab titles and HUD branding are masked. Use the Windows .exe build for OS-level capture exclusion across Zoom, Teams, OBS, and Snipping Tool."}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <label className="flex items-center justify-between gap-4 p-3 rounded-xl border border-slate-200 cursor-pointer">
+                <div>
+                  <div className="text-sm font-medium text-slate-900">
+                    Anonymous Window Title &amp; Neutral HUD
+                  </div>
+                  <div className="text-xs text-slate-500">
+                    Masks tab/window title as “Notes” and hides brand/model labels
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={settings.anonymousMode}
+                  onChange={(e) =>
+                    updateSettings({ anonymousMode: e.target.checked })
+                  }
+                  className="w-4 h-4 accent-[#2563EB]"
+                />
+              </label>
+
+              <label className="flex items-center justify-between gap-4 p-3 rounded-xl border border-slate-200 cursor-pointer">
+                <div>
+                  <div className="text-sm font-medium text-slate-900">
+                    Exclude from OS Screen Capture (.exe)
+                  </div>
+                  <div className="text-xs text-slate-500">
+                    Applies Windows display affinity protection so screen shares see right through the window
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={settings.contentProtection}
+                  onChange={(e) =>
+                    updateSettings({ contentProtection: e.target.checked })
+                  }
+                  className="w-4 h-4 accent-[#2563EB]"
+                />
+              </label>
+
+              <label className="flex items-center justify-between gap-4 p-3 rounded-xl border border-slate-200 cursor-pointer">
+                <div>
+                  <div className="text-sm font-medium text-slate-900">
+                    Hide from Taskbar &amp; Alt+Tab (.exe)
+                  </div>
+                  <div className="text-xs text-slate-500">
+                    Keeps the desktop window invisible in taskbars and window switchers
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={settings.skipTaskbar}
+                  onChange={(e) =>
+                    updateSettings({ skipTaskbar: e.target.checked })
+                  }
+                  className="w-4 h-4 accent-[#2563EB]"
+                />
+              </label>
+
+              <label className="flex items-center justify-between gap-4 p-3 rounded-xl border border-slate-200 cursor-pointer">
+                <div>
+                  <div className="text-sm font-medium text-slate-900">
+                    Always on Top Overlay (.exe)
+                  </div>
+                  <div className="text-xs text-slate-500">
+                    Keeps the window floating above full-screen presentations · Toggle hide anytime with Ctrl+Shift+H
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={settings.alwaysOnTop}
+                  onChange={(e) =>
+                    updateSettings({ alwaysOnTop: e.target.checked })
+                  }
+                  className="w-4 h-4 accent-[#2563EB]"
+                />
+              </label>
+
+              <div className="pt-1 flex items-center justify-between gap-3">
+                <span className="text-xs text-slate-500">
+                  Wipe saved meeting recaps from this browser
+                </span>
+                <button
+                  type="button"
+                  onClick={eraseSessionData}
+                  className="px-3 py-1.5 text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors cursor-pointer"
+                >
+                  Erase Saved Recaps
+                </button>
               </div>
             </div>
           </section>

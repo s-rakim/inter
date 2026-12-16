@@ -3,7 +3,9 @@ name: Build & Release Windows .exe
 on:
   push:
     tags:
-      - "v*"
+      - "*"
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -21,18 +23,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: "npm"
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install
 
-      - name: Build frontend and server bundle
-        run: |
-          npm run build
-          npm run build:server
+      - name: Build frontend bundle
+        run: npm run build
+
+      - name: Build server bundle
+        run: npm run build:server
 
       - name: Install Electron packager tools
-        run: npm install --no-save electron electron-builder
+        run: npm install --no-save electron@35 electron-builder@26
 
       - name: Build Windows .exe installer and portable binary
         env:
@@ -40,7 +42,7 @@ jobs:
         run: npx electron-builder --config electron-builder.json --win --publish never
 
       - name: Upload .exe binaries to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: |

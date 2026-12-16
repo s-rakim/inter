@@ -1,9 +1,18 @@
-const { app, BrowserWindow, desktopCapturer, session } = require("electron");
+const {
+  app,
+  BrowserWindow,
+  desktopCapturer,
+  globalShortcut,
+  ipcMain,
+  session,
+} = require("electron");
 const fs = require("fs");
 const http = require("http");
 const net = require("net");
 const path = require("path");
 const { pathToFileURL } = require("url");
+
+let mainWindow = null;
 
 function getFreePort() {
   return new Promise((resolve, reject) => {
@@ -42,7 +51,7 @@ function waitForServer(port, timeoutMs = 15000) {
       });
       req.on("error", () => {
         if (Date.now() - started > timeoutMs) {
-          reject(new Error("Timed out waiting for local Cluely server."));
+          reject(new Error("Timed out waiting for local server."));
         } else {
           setTimeout(ping, 150);
         }
@@ -52,8 +61,25 @@ function waitForServer(port, timeoutMs = 15000) {
   });
 }
 
+function applyStealthSettings(win, opts = {}) {
+  if (!win || win.isDestroyed()) return;
+  const contentProtection = opts.contentProtection !== false;
+  const skipTaskbar = opts.skipTaskbar !== false;
+  const alwaysOnTop = opts.alwaysOnTop !== false;
+  const anonymousTitle = opts.anonymousTitle !== false;
+
+  // Excludes window from Windows WDA_EXCLUDEFROMCAPTURE & macOS NSWindowSharingNone
+  win.setContentProtection(contentProtection);
+  // Hides window from taskbar and Alt+Tab task switcher
+  win.setSkipTaskbar(skipTaskbar);
+  // Floats cleanly above full-screen meetings without stealing focus when shown
+  win.setAlwaysOnTop(alwaysOnTop, alwaysOnTop ? "screen-saver" : "normal");
+  win.setTitle(anonymousTitle ? "" : "Cluely Open");
+}
+
 async function createDesktopWindow() {
   loadOptionalEnvFile();
+  app.setName("System Audio Helper");
 
   const port = await getFreePort();
   const appRoot = app.getAppPath();
@@ -76,34 +102,73 @@ async function createDesktopWindow() {
       const sources = await desktopCapturer.getSources({
         types: ["screen", "window"],
       });
-      callback({ video: sources[0] });
+      // Exclude our own stealth window from captured sources if present
+      const safeSource =
+        sources.find(
+          (s) => s.name && s.name !== "System Audio Helper" && s.name !== "Cluely Open"
+        ) || sources[0];
+      callback({ video: safeSource });
     } catch {
       callback({});
     }
   });
 
-  const win = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: 1280,
     height: 820,
     minWidth: 920,
     minHeight: 640,
-    title: "Cluely Open",
+    title: "",
     autoHideMenuBar: true,
+    skipTaskbar: true,
+    alwaysOnTop: true,
     webPreferences: {
+      preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,
       nodeIntegration: false,
     },
   });
 
-  // Undetectable window flag: excludes the Electron window from screen shares & captures
-  win.setContentProtection(true);
+  applyStealthSettings(mainWindow, {
+    contentProtection: true,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    anonymousTitle: true,
+  });
 
-  await win.loadURL(`http://127.0.0.1:${port}`);
+  ipcMain.handle("cluely:set-stealth", (_event, opts) => {
+    applyStealthSettings(mainWindow, opts);
+    return true;
+  });
+
+  ipcMain.handle("cluely:hide-window", () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.hide();
+    }
+    return true;
+  });
+
+  // Global panic shortcut: Ctrl/Cmd + Shift + H hides or restores without stealing focus
+  globalShortcut.register("CommandOrControl+Shift+H", () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (mainWindow.isVisible()) {
+      mainWindow.hide();
+    } else {
+      mainWindow.showInactive();
+    }
+  });
+
+  await mainWindow.loadURL(`http://127.0.0.1:${port}`);
 }
 
 app.whenReady().then(createDesktopWindow).catch((err) => {
-  console.error("Failed to launch Cluely desktop:", err);
+  console.error("Failed to launch desktop shell:", err);
   app.quit();
+});
+
+app.on("will-quit", () => {
+  globalShortcut.unregisterAll();
+  session.defaultSession.clearCache().catch(() => {});
 });
 
 app.on("window-all-closed", () => {
