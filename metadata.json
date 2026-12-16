@@ -1,0 +1,6 @@
+{
+  "name": "Cluely",
+  "description": "Open-source undetectable AI meeting assistant with real-time screen awareness, live voice transcription, and custom playbooks.",
+  "requestFramePermissions": ["microphone", "display-capture"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
