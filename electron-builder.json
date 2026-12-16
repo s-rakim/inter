@@ -22,11 +22,14 @@
         "target": "portable",
         "arch": ["x64"]
       }
-    ],
-    "artifactName": "Cluely-Open-${version}-${arch}-${target}.${ext}"
+    ]
   },
   "nsis": {
     "oneClick": false,
-    "allowToChangeInstallationDirectory": true
+    "allowToChangeInstallationDirectory": true,
+    "artifactName": "Cluely-Open-${version}-${arch}-Setup.${ext}"
+  },
+  "portable": {
+    "artifactName": "Cluely-Open-${version}-${arch}-Portable.${ext}"
   }
 }
